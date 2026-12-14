@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrospectiva de Leituras</title>
+<style>
+:root{--bg:#f6f0e6;--card:#fffaf0;--ink:#1d1a16;--muted:#6f675c;--line:#e3d9c6;--accent:#e4572e;--green:#2a6f5b;--yellow:#f2b134;
+--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:10;background:rgba(246,240,230,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:700;font-size:20px}
+.brand b{color:var(--accent)}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav a{padding:6px 12px;border-radius:99px;text-decoration:none;color:var(--ink);font-size:14px}
+nav a:hover{background:var(--line)}
+.yr{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.yr input{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+main{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+section{padding-top:56px}
+section>h2{font-size:34px}
+section>.sub{color:var(--muted);margin:6px 0 24px;max-width:720px}
+.step{display:inline-block;background:var(--ink);color:var(--bg);border-radius:99px;font:600 12px var(--sans);padding:3px 10px;margin-bottom:10px;letter-spacing:.06em}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+.btn{border:0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{opacity:.85}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.acc{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed #cbbd9f;border-radius:14px;padding:26px;text-align:center;cursor:pointer;transition:.15s}
+.drop.on,.drop:hover{border-color:var(--accent);background:#fff3ea}
+textarea,.card input[type=text],.card input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.note{background:#fff3d6;border:1px solid #f1d58a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:16px}
+.note b{font-weight:600}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:#efe5d0;text-align:left;padding:8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;z-index:1}
+td{padding:4px 6px;border-top:1px solid var(--line)}
+td input:not([type=checkbox]),td select{width:100%;min-width:70px;border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px}
+td input:hover,td select:hover{border-color:var(--line);background:#fff}
+td input:focus,td select:focus{outline:2px solid var(--accent);background:#fff}
+td.t input{min-width:200px}td.a input{min-width:150px}
+td.n input{width:70px}td.d input{width:130px}
+td.miss{background:#fff1cc}td.auto{background:#dff1e5}.src a{color:var(--green)}.src{font-size:12px;color:var(--muted);white-space:nowrap}
+.del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
+.del:hover{color:var(--accent)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:var(--green);transition:width .3s}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat .v{font:700 48px/1 var(--serif);color:var(--accent)}
+.stat .l{font-size:14px;color:var(--muted);margin-top:6px}
+.stat.g .v{color:var(--green)}
+.stat.y .v{color:#c98a05}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:18px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:var(--green);border-radius:99px;min-width:2px}
+.bar .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.months{display:flex;gap:6px;align-items:flex-end;height:180px;padding-top:10px}
+.months div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--muted)}
+.months i{display:block;width:100%;background:var(--green);border-radius:6px 6px 0 0;min-height:2px}
+.months div.best i{background:var(--accent)}
+.months b{color:var(--ink);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px}
+.chip b{color:var(--accent)}
+.rec{display:grid;gap:12px}
+.rec div{border-top:1px solid var(--line);padding-top:10px}
+.rec small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.rec strong{font:700 20px var(--serif)}
+.persona{background:var(--ink);color:var(--bg);border-radius:18px;padding:26px 28px;margin-top:16px}
+.persona h3{font-size:30px;color:var(--yellow)}
+.persona p{margin:8px 0 0;opacity:.85;max-width:640px}
+.empty{padding:40px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
+figure{margin:0}
+figure canvas{width:100%;height:auto;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:block;background:#ddd}
+figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+figcaption button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;cursor:pointer;font-size:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+.opts label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.themes{display:flex;gap:8px}
+.themes button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;position:relative;overflow:hidden}
+.themes button.on{border-color:var(--ink)}
+.themes button i{position:absolute;right:0;bottom:0;width:50%;height:50%}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;transition:.3s;z-index:50;pointer-events:none}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.nodiv .divOnly{display:none}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}.seg button{border:0;background:transparent;padding:7px 16px;cursor:pointer;font-weight:600;font-size:14px}.seg button.on{background:var(--ink);color:var(--bg)}
+.slides.story{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}figcaption .dls{display:flex;gap:6px}button.chip{cursor:pointer;font:inherit;font-size:13px}button.chip:hover{border-color:var(--accent)}
+.foot{border-top:1px solid var(--line);margin-top:70px;padding:30px 24px 50px;text-align:center;color:var(--muted);font-size:14px}.foot p{margin:4px 0}.foot a{color:var(--green)}.foot code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--ink);user-select:all}
+details.pf{margin-top:14px;font-size:14px}details.pf summary{cursor:pointer;color:var(--yellow)}details.pf ul{margin:8px 0 0;padding-left:18px;opacity:.9}
+.hero{padding:60px 0 8px}
+.hero h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.02em}
+.hero h1 em{color:var(--accent)}
+.hero p{font-size:18px;color:var(--muted);max-width:620px;margin:14px 0 0}
+@media(max-width:640px){.bar{grid-template-columns:100px 1fr 70px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Retro<b>Livros</b></div>
+  <nav><a href="#importar">1 · Importar</a><a href="#estante">2 · Estante</a><a href="#retro">3 · Retrospectiva</a><a href="#posts">4 · Posts</a></nav>
+  <label class="yr">Ano <input type="number" id="year" min="2000" max="2100"></label>
+</header>
+<main>
+<div class="hero">
+  <h1>Sua <em>retrospectiva</em> literária do ano.</h1>
+  <p>Importe o que você leu, receba números, curiosidades e posts prontos pro Instagram (e, se quiser, a diversidade da sua estante). Basta o título e o autor: eu busco páginas, gênero, país e perfil do(a) autor(a) em bases públicas (Open Library, Google Books e Wikidata). Seus dados ficam no navegador; só título e autor são consultados.</p>
+</div>
+
+<section id="importar">
+  <span class="step">PASSO 1</span>
+  <h2>Traga seus livros</h2>
+  <p class="sub">Escolha o jeito mais fácil pra você. Dá pra misturar: cada importação soma à sua estante.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Arquivo (CSV ou JSON)</h3>
+      <p>Exportação do Goodreads, StoryGraph, Bookmory, Notion/Excel/Planilhas… Reconheço as colunas automaticamente.</p>
+      <div class="drop" id="drop">Arraste o arquivo aqui<br><small>ou clique para escolher</small></div>
+      <input type="file" id="file" accept=".csv,.tsv,.txt,.json" hidden>
+      <div class="row" style="margin-top:12px">
+        <button class="btn alt" id="tpl">Baixar planilha modelo</button>
+        <button class="btn alt" id="demo">Ver com exemplo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Colar uma lista</h3>
+      <p>Um livro por linha: <code>Título - Autor</code> (ou <code>Título; Autor</code>). Depois eu completo páginas e gênero.</p>
+      <textarea id="paste" placeholder="Torto Arado - Itamar Vieira Junior&#10;Americanah - Chimamanda Ngozi Adichie"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="pasteBtn">Adicionar à estante</button></div>
+    </div>
+  </div>
+  <div class="note">
+    <b>E conectar direto com Skoob, Goodreads etc.?</b> Nenhuma dessas plataformas oferece uma API pública pra ler sua estante a partir de uma página como esta (o Goodreads encerrou a dele). O caminho que funciona:
+    <b>Goodreads</b> → My Books → Import and export → Export Library; <b>StoryGraph</b> → Manage Account → Export; <b>Bookmory</b> → exportar CSV;
+    <b>Skoob</b> não exporta: copie os títulos da sua estante “Lidos” e cole na caixa ao lado.
+  </div>
+  <label class="card" style="display:flex;gap:14px;align-items:flex-start;margin-top:16px;cursor:pointer"><input type="checkbox" id="divToggle" style="margin-top:5px;width:20px;height:20px"><span><b>Incluir diversidade na retrospectiva</b><br><small style="color:var(--muted)">Busca país, gênero e orientação dos autores no Wikidata e mostra % de autoras mulheres, autores brasileiros, negros, indígenas e LGBTQIA+, além dos países. Desligado, nada sobre os autores é consultado e esses dados não aparecem nos números nem nos posts.</small></span></label>
+</section>
+
+<section id="estante">
+  <span class="step">PASSO 2</span>
+  <h2>Sua estante de <span class="yl"></span></h2>
+  <p class="sub">Depois da importação eu busco as informações sozinho. Confira os livros e, com a diversidade ligada, revise os autores: verde veio automático, amarelo faltou. Editar um autor vale para todos os livros dele.</p>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row" style="justify-content:space-between">
+      <div class="divOnly"><b id="progLabel"></b><div class="progress" style="width:320px"><i id="prog" style="width:0"></i></div></div>
+      <div class="row">
+        <button class="btn alt" id="addRow">+ Livro</button>
+        <button class="btn acc" id="enrich">Buscar informações</button>
+        <button class="btn alt" id="export">Exportar JSON</button>
+        <button class="btn alt" id="clear">Limpar tudo</button>
+      </div>
+    </div>
+    <div id="status" style="margin-top:10px;font-size:14px;color:var(--muted)"></div><div class="note divOnly" style="margin-top:12px"><b>Sobre a confiança dos dados:</b> país, gênero e orientação vêm do Wikidata e dependem de o autor estar lá (clique em “Wikidata ↗” para conferir se é a pessoa certa). <b>Raça/cor quase nunca está disponível</b> e é autodeclarada, então não tento adivinhar pelo nome nem pela foto: essa coluna é a que você mais vai preencher. O que ficar em branco fica fora dos percentuais. Em obras com vários autores uso o primeiro.</div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Título</th><th>Autor(a)</th><th>Págs</th><th>Gênero lit.</th><th></th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+  <div class="divOnly"><h3 style="font-size:24px;margin:34px 0 10px">Autores <small id="aCount" style="color:var(--muted);font:14px var(--sans)"></small></h3>
+  <div class="tablewrap"><table><thead><tr><th>Autor(a)</th><th>Livros</th><th>País</th><th>Gênero</th><th>Raça/cor</th><th>LGBTQIA+</th><th>Fonte</th></tr></thead><tbody id="atbody"></tbody></table></div></div>
+  <datalist id="dlCountries"></datalist><datalist id="dlGenres"></datalist>
+</section>
+
+<section id="retro">
+  <span class="step">PASSO 3</span>
+  <h2>Sua retrospectiva <span class="yl"></span></h2>
+  <p class="sub">Os números do seu ano de leitura.</p>
+  <div id="dash"></div>
+</section>
+
+<section id="posts">
+  <span class="step">PASSO 4</span>
+  <h2>Posts pro Instagram</h2>
+  <p class="sub">Carrossel em 1080×1350 (4:5), o formato que ocupa mais tela no feed. Personalize e baixe.</p>
+  <div class="card">
+    <div class="opts">
+      <label>Seu @ (aparece no rodapé)<input type="text" id="handle" placeholder="@seuperfil"></label>
+            <label>Paleta<div class="themes" id="themes"></div></label>
+      <div class="row"><button class="btn acc" id="zip">Baixar todos (.zip)</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Minha meta de leitura pra <span class="ny"></span></h3><p>Escreva do seu jeito: número de livros, tipo de leitura, o que quiser. Vira um slide só dela (post e story) e entra na legenda.</p>
+   <input type="text" id="goal" maxlength="90" placeholder="Ex.: 30 livros e mais autores africanos">
+   <div class="chips" id="goalChips" style="margin-top:10px"></div></div>
+  <div class="card" style="margin-top:14px"><h3>Seu top 3 do ano</h3><p>Escolha entre os livros da sua estante. Escolha pelo menos um pra o slide aparecer (post e story).</p><div class="opts" id="favs"></div></div>
+  <div class="row" style="margin-top:22px"><div class="seg" id="fmtSeg"><button data-fm="post">Post · 4:5 (feed)</button><button data-fm="story">Story · 9:16</button></div><small style="color:var(--muted)">Os dois formatos são gerados juntos. Cada slide tem os dois botões de download, e o .zip leva tudo.</small></div>
+  <div class="slides" id="slides"></div>
+  <div class="card" style="margin-top:22px">
+    <h3>Legenda sugerida</h3>
+    <p>Editável. Já vai com hashtags.</p>
+    <textarea id="caption" style="min-height:240px"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="copyCap">Copiar legenda</button><button class="btn alt" id="regenCap">Gerar de novo</button></div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <p>Esse é um projeto feito por <b>Bárbara Rossalli</b>, uma amante de livros como você :)</p>
+  <p>Dúvidas, sugestões ou elogios: <a href="mailto:barbara.rossalli@gmail.com">barbara.rossalli@gmail.com</a></p>
+  <p id="pixLine" hidden>Se quiser me pagar um café para beber durante a minha próxima leitura ☕ Pix: <code id="pixKey"></code> <button class="btn alt" id="pixCopy" style="padding:3px 12px;font-size:12px">Copiar</button></p>
+</footer>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ util ============ */
+const PIX_KEY='barbara.rossalli@gmail.com'; // <-- coloque aqui a sua chave Pix; vazio = a linha do café fica escondida
+const $=s=>document.querySelector(s);
+const SERIF='Georgia,"Times New Roman",serif',SANS='"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif';
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MLET=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('pt-BR');
+const f1=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+
+/* ============ state ============ */
+const KEY='retro-livros-v1';
+const THEMES=[
+ {id:'papel',bg:'#f6f0e6',fg:'#1d1a16',accent:'#e4572e',acc2:'#2a6f5b',acc3:'#f2b134',muted:'#6f675c',card:'#fffaf0'},
+ {id:'noite',bg:'#14121f',fg:'#f4efe6',accent:'#ffb703',acc2:'#8ecae6',acc3:'#ff6b9a',muted:'#a39cb5',card:'#221f33'},
+ {id:'tutti',bg:'#ffd23f',fg:'#1b1b3a',accent:'#ee4266',acc2:'#3bceac',acc3:'#540d6e',muted:'#4b4a63',card:'#ffe382'},
+ {id:'mata',bg:'#1f3d2e',fg:'#f5ecd7',accent:'#f2a65a',acc2:'#e9c46a',acc3:'#e76f51',muted:'#a9b8a3',card:'#2b5340'}
+];
+let S={favs:['','',''],goalText:'',diversity:true,authors:{},year:new Date().getFullYear()===2026?2026:new Date().getFullYear(),books:[],handle:'',goal:0,theme:'papel',caption:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const theme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
+
+/* ============ normalizers ============ */
+function normCountry(s){const n=norm(s);if(!n)return'';
+ if(['brasil','brazil','br','brasileiro','brasileira'].includes(n))return'Brasil';
+ if(['eua','usa','us','estados unidos','united states','estados unidos da america','americano','americana'].includes(n))return'Estados Unidos';
+ if(['uk','reino unido','inglaterra','england','united kingdom','escocia','britanico','britanica'].includes(n))return'Reino Unido';
+ return s.trim().replace(/^./,c=>c.toUpperCase())}
+function normGender(s){const n=norm(s);
+ if(['mulher','f','fem','feminino','female','woman','she'].includes(n))return'mulher';
+ if(['homem','m','masc','masculino','male','man','he'].includes(n))return'homem';
+ if(['nb','nao-binarie','nao binarie','nao-binario','nao binario','non-binary','nonbinary','outro','outre'].includes(n))return'nb';
+ return''}
+function normRace(s){const n=norm(s);
+ if(['preta','preto','negra','negro','black'].includes(n))return'preta';
+ if(['parda','pardo'].includes(n))return'parda';
+ if(['branca','branco','white'].includes(n))return'branca';
+ if(['indigena','indio','india'].includes(n))return'indigena';
+ if(['amarela','amarelo','asiatica','asiatico','asian'].includes(n))return'amarela';
+ return''}
+const truthy=s=>['1','sim','s','true','x','yes','y','lgbt','lgbtqia+'].includes(norm(s));
+function normDate(s){s=String(s||'').trim();if(!s)return'';
+ let m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+ if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+ m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+ if(m){let d=+m[1],mo=+m[2];if(mo>12&&d<=12)[d,mo]=[mo,d];return`${m[3]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+ return''}
+const GENRE_PT={'fiction':'Ficção','biography & autobiography':'Biografia','juvenile fiction':'Juvenil','history':'História','poetry':'Poesia','comics & graphic novels':'Quadrinhos','self-help':'Autoajuda','philosophy':'Filosofia','social science':'Ciências sociais','literary criticism':'Crítica literária','religion':'Religião','science':'Ciência','business & economics':'Negócios','psychology':'Psicologia','drama':'Teatro','humor':'Humor','travel':'Viagem','cooking':'Culinária','political science':'Política','family & relationships':'Família e relações','body, mind & spirit':'Corpo e mente','young adult fiction':'Young adult','literary collections':'Coletânea','fantasy':'Fantasia','romance':'Romance'};
+const prettyGenre=g=>{g=String(g||'').trim();if(!g)return'';return GENRE_PT[g.toLowerCase()]||g.replace(/^./,c=>c.toUpperCase())};
+const mkBook=o=>({id:uid(),title:'',author:'',pages:0,year:0,date:'',rating:0,genre:'',country:'',gender:'',race:'',lgbt:false,...o});
+
+/* ============ import ============ */
+function parseCSV(text){
+ text=text.replace(/^﻿/,'');
+ const first=text.split(/\r?\n/)[0]||'';
+ const cnt=c=>(first.match(new RegExp(c==='\t'?'\t':'\\'+c,'g'))||[]).length;
+ const d=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===d){row.push(cur);cur=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()))rows.push(row);row=[]}
+  else cur+=c}
+ row.push(cur);if(row.some(x=>x.trim()))rows.push(row);
+ return rows}
+const ALIAS={
+ title:['title','titulo','livro','nome','book title','nome do livro'],
+ author:['author','autor','autora','autor(a)','autores','authors','autoria'],
+ pages:['number of pages','pages','paginas','num paginas','qtd paginas','page count','n paginas','numero de paginas'],
+ date:['date read','data de leitura','date finished','last date read','read date','data termino','termino','finalizado em','data fim','data de termino','data da leitura','data','lido em','end date'],
+ rating:['my rating','star rating','rating','nota','avaliacao','estrelas','minha nota'],
+ shelf:['exclusive shelf','read status','status','estante','situacao'],
+ genre:['genero literario','genre','categoria','categories','genero','categorias'],
+ country:['pais do autor','pais','country','nacionalidade','nacionalidade do autor','pais de origem'],
+ gender:['genero do autor','genero autor','author gender','gender','sexo','genero da autora'],
+ race:['raca/cor','raca cor','raca','cor','cor/raca','raca do autor','race','etnia'],
+ lgbt:['lgbtqia+','lgbtqia','lgbt','autor lgbt','lgbtqia+ ?']
+};
+function importRows(rows){
+ const head=rows[0].map(norm);const idx={};
+ for(const k in ALIAS){for(const a of ALIAS[k]){const i=head.indexOf(a);if(i>=0){idx[k]=i;break}}}
+ if(idx.title===undefined){toast('Não achei a coluna de título no arquivo.');return 0}
+ const out=[];
+ for(const r of rows.slice(1)){
+  const g=k=>idx[k]===undefined?'':String(r[idx[k]]??'').trim();
+  if(!g('title'))continue;
+  if(idx.shelf!==undefined){const sh=norm(g('shelf'));if(sh&&!['read','lido','lidos','finished','concluido','terminado','lida'].includes(sh))continue}
+  let rating=parseFloat(g('rating').replace(',','.'))||0;if(rating>5)rating=Math.min(5,rating/2);
+  out.push(mkBook({title:g('title').replace(/\s*\(.*?#\d+.*?\)\s*$/,''),author:g('author'),pages:parseInt(g('pages'))||0,date:normDate(g('date')),rating,genre:prettyGenre(g('genre')),country:normCountry(g('country')),gender:normGender(g('gender')),race:normRace(g('race')),lgbt:truthy(g('lgbt'))}))}
+ return addBooks(out)}
+function addBooks(list){
+ const have=new Set(S.books.map(b=>norm(b.title)+'|'+norm(b.author)));let n=0;
+ for(const b of list){const k=norm(b.title)+'|'+norm(b.author);if(have.has(k))continue;have.add(k);S.books.push(b);n++}
+ propagateAll();refresh(true);if(n)setTimeout(enrichAll,150);return n}
+function importJSON(text){
+ let d=JSON.parse(text);if(!Array.isArray(d))d=d.books||[];
+ return addBooks(d.filter(x=>x&&x.title).map(x=>mkBook({...x,id:uid(),pages:+x.pages||0,rating:+x.rating||0,date:normDate(x.date),country:normCountry(x.country||''),gender:normGender(x.gender||''),race:normRace(x.race||''),genre:prettyGenre(x.genre),lgbt:!!x.lgbt})))}
+async function handleFile(f){
+ if(!f)return;const text=await f.text();let n=0;
+ try{n=/\.json$/i.test(f.name)?importJSON(text):importRows(parseCSV(text))}catch(e){toast('Não consegui ler esse arquivo.');return}
+ if(n)toast(`${n} livro(s) importado(s).`);else if(n===0)toast('Nenhum livro novo encontrado.');
+ if(n)location.hash='#estante'}
+function importPaste(){
+ const lines=$('#paste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ const list=lines.map(l=>{const m=l.split(/\s+[-–—]\s+|\s*;\s*|\s+por\s+|\t/);return mkBook({title:m[0].trim(),author:(m[1]||'').trim()})});
+ const n=addBooks(list);toast(`${n} livro(s) adicionado(s). Use “Completar páginas e gêneros”.`);$('#paste').value='';if(n)location.hash='#estante'}
+
+/* ============ author helpers ============ */
+function firstAuthor(a){a=String(a||'').trim();a=a.split(/\s*;\s*|\s+&\s+|\s+e\s+(?=[A-ZÀ-Ú])/)[0].trim();
+ const m=a.match(/^([^,]+),\s*([^,]+)$/);if(m)a=m[2].trim()+' '+m[1].trim();return a}
+const akey=a=>norm(firstAuthor(a));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function pool(items,n,fn){let i=0;const w=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:n},w))}
+
+/* ============ book enrichment (Open Library + Google Books) ============ */
+const OL_SUBJ=[[/poetry|poesia|poems/i,'Poesia'],[/graphic novel|comics|quadrinhos/i,'Quadrinhos'],[/biograph|memoir/i,'Biografia'],[/fantasy/i,'Fantasia'],[/science fiction/i,'Ficção científica'],[/mystery|detective|crime|thriller/i,'Policial'],[/horror/i,'Terror'],[/love stories|romance/i,'Romance'],[/history/i,'História'],[/philosoph/i,'Filosofia'],[/self-help|autoajuda/i,'Autoajuda'],[/essays/i,'Ensaio'],[/young adult|juvenile/i,'Young adult'],[/fiction|novel|literature|ficção/i,'Ficção']];
+const genreFromSubjects=a=>{const t=(a||[]).join(' | ');for(const[r,g]of OL_SUBJ)if(r.test(t))return g;return''};
+let gbBlocked=false;
+async function enrichBook(b){
+ const au=firstAuthor(b.author);
+ try{
+  const q=new URLSearchParams({title:b.title,limit:'5',fields:'title,author_name,number_of_pages_median,subject,first_publish_year,edition_count'});if(au)q.set('author',au);
+  const r=await fetch('https://openlibrary.org/search.json?'+q);
+  if(r.ok){const tn=norm(b.title.replace(/[:(].*$/,'')),docs=((await r.json()).docs||[]).filter(d=>{const a=norm(d.title);return a===tn||a.startsWith(tn)||tn.startsWith(a)}).sort((x,y)=>(y.edition_count||0)-(x.edition_count||0)),d0=docs[0];
+   if(d0){const dp=docs.find(d=>d.number_of_pages_median);
+    if(!b.pages&&dp)b.pages=dp.number_of_pages_median;
+    if(!b.genre){const g=genreFromSubjects(d0.subject);if(g)b.genre=g}}}
+ }catch(e){}
+ if((!b.pages||!b.genre)&&!gbBlocked){
+  try{
+   const q=encodeURIComponent(`intitle:${b.title}`+(au?`+inauthor:${au.split(' ').pop()}`:''));
+   const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=3&printType=books`);
+   if(r.status===429){gbBlocked=true;return}
+   const items=((await r.json()).items||[]).map(i=>i.volumeInfo),v=items.find(v=>v.pageCount>0)||items[0];
+   if(v){if(!b.pages&&v.pageCount)b.pages=v.pageCount;if(!b.genre&&v.categories?.[0])b.genre=prettyGenre(v.categories[0].split('/')[0])}
+  }catch(e){}}}
+
+/* ============ author enrichment (Wikidata) ============ */
+const WD='https://www.wikidata.org/w/api.php';
+let wdLast=0;
+async function wd(params){
+ for(let t=0;t<5;t++){
+  const wait=wdLast+600-Date.now();if(wait>0)await sleep(wait);wdLast=Date.now();
+  const r=await fetch(WD+'?'+new URLSearchParams({format:'json',origin:'*',...params}));
+  if(r.status===429||r.status===503){const st=typeof document!=='undefined'&&document.querySelector('#status');if(st)st.textContent='O Wikidata pediu uma pausa, aguardando alguns segundos…';await sleep([6,12,20,30,40][t]*1000);continue}
+  if(!r.ok)throw new Error('wd '+r.status);return r.json()}
+ throw new Error('wd rate limit')}
+const WRITER=new Set(['Q36180','Q6625963','Q49757','Q482980','Q4853732','Q214917','Q18844224','Q28389','Q1930187','Q11774202','Q15980158','Q4263842','Q201788']);
+const G_F=new Set(['Q6581072','Q1052281']),G_M=new Set(['Q6581097','Q2449503']),G_NB=new Set(['Q48270','Q505371','Q12964198','Q18116794','Q301702']),G_TRANS=new Set(['Q1052281','Q2449503']);
+const wid=(e,p)=>(e?.claims?.[p]||[]).filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+function raceFromEthnic(labels){const t=labels.join(' | ').toLowerCase();
+ if(/afro|african|black|negro|preto|bantu|yoruba|igbo|zulu|xhosa|akan|hausa|wolof/.test(t))return'preta';
+ if(/ind[ií]gen|native american|first nations|guarani|tupi|yanomami|kaingang|tikuna|m[āa]ori|quechua|mapuche|aymara/.test(t))return'indigena';return''}
+async function lookupAuthor(name){
+ let hits=(await wd({action:'wbsearchentities',search:name,language:'en',uselang:'en',type:'item',limit:'8'})).search||[];
+ if(!hits.length)hits=(await wd({action:'wbsearchentities',search:name,language:'pt',uselang:'pt',type:'item',limit:'8'})).search||[];
+ if(!hits.length)return null;
+ const ents=(await wd({action:'wbgetentities',ids:hits.map(h=>h.id).join('|'),props:'claims|descriptions|labels',languages:'en|pt'})).entities||{};
+ let best=null,bs=0;
+ for(const h of hits){const e=ents[h.id];if(!e||!wid(e,'P31').includes('Q5'))continue;
+  let sc=0;if(wid(e,'P106').some(o=>WRITER.has(o)))sc+=2;
+  const desc=(e.descriptions?.en?.value||'')+' '+(e.descriptions?.pt?.value||'');
+  if(/writer|author|poet|novelist|escritor|autor|poeta|romancista|journalist|jornalista|historian|historiador/i.test(desc))sc+=1;
+  if([e.labels?.en?.value,e.labels?.pt?.value].some(l=>l&&norm(l)===norm(name)))sc+=1;
+  if(sc>bs){bs=sc;best=e}}
+ if(!best)return null;
+ const out={qid:best.id,country:'',gender:'',race:'',lgbt:false,birth:+(best.claims?.P569?.[0]?.mainsnak?.datavalue?.value?.time||'').slice(1,5)||0};
+ const g=wid(best,'P21');
+ out.gender=g.some(x=>G_F.has(x))?'mulher':g.some(x=>G_M.has(x))?'homem':g.some(x=>G_NB.has(x))?'nb':'';
+ out.lgbt=g.some(x=>G_TRANS.has(x)||G_NB.has(x))||wid(best,'P91').some(x=>x!=='Q1035954');
+ const c27=wid(best,'P27'),eth=wid(best,'P172'),p19=wid(best,'P19');
+ const need=[...new Set([...c27.slice(0,5),...eth,p19[0]].filter(Boolean))];
+ if(need.length){
+  const L=(await wd({action:'wbgetentities',ids:need.join('|'),props:'labels|claims',languages:'pt|en',languagefallback:'1'})).entities||{};
+  const lab=id=>L[id]?.labels?.pt?.value||L[id]?.labels?.en?.value||'';
+  out.race=raceFromEthnic(eth.map(lab));
+  if(c27.length){const HIST=/sovi[eé]t|socialista|imp[eé]rio|empire|reino d[eo]|kingdom of|col[oô]nia|colony|confedera/i;const cs=c27.slice(0,5).map(lab).filter(Boolean);out.country=normCountry(cs.find(x=>!HIST.test(x))||cs[0]||'')}
+  else if(p19[0]){const c17=wid(L[p19[0]],'P17')[0];
+   if(c17){const L2=(await wd({action:'wbgetentities',ids:c17,props:'labels',languages:'pt|en',languagefallback:'1'})).entities||{};
+    out.country=normCountry(L2[c17]?.labels?.pt?.value||L2[c17]?.labels?.en?.value||'')}}}
+ return out}
+function applyAuthor(key,res){
+ if(!res){if(S.authors[key]?.status!=='manual')S.authors[key]={status:'notfound',qid:'',auto:[]};return}
+ const meta=S.authors[key]={status:'found',qid:res.qid,auto:[],birth:res.birth};
+ for(const b of S.books)if(akey(b.author)===key){
+  for(const f of ['country','gender','race'])if(res[f]&&!b[f]){b[f]=res[f];if(!meta.auto.includes(f))meta.auto.push(f)}
+  if(res.lgbt&&!b.lgbt){b.lgbt=true;if(!meta.auto.includes('lgbt'))meta.auto.push('lgbt')}}}
+
+let enriching=false;
+async function enrichAll(){
+ if(enriching)return;
+ const bs=yearBooks();if(!bs.length){toast('Importe livros primeiro.');return}
+ enriching=true;gbBlocked=false;
+ const btn=$('#enrich'),st=$('#status');btn.disabled=true;let errs=0,stop=false;
+ try{
+  const needB=bs.filter(b=>!b.pages||!b.genre);let i=0;
+  await pool(needB,3,async b=>{st.textContent=`Buscando livros… ${++i}/${needB.length}`;await enrichBook(b);await sleep(120)});
+  const seen=new Set(),todo=[];
+  if(S.diversity)for(const b of bs){const k=akey(b.author);if(!k||seen.has(k))continue;seen.add(k);
+   const full=bs.some(x=>akey(x.author)===k&&x.country&&x.gender&&x.race);
+   if(S.authors[k]?.status==='found'||full)continue;todo.push([k,firstAuthor(b.author)])}
+  let j=0;
+  await pool(todo,1,async([k,name])=>{if(stop)return;st.textContent=`Buscando autores… ${++j}/${todo.length} · ${name}`;
+   try{applyAuthor(k,await lookupAuthor(name));errs=0}catch(e){if(++errs>=2)stop=true}
+   await sleep(100)});
+  st.textContent=stop?'A conexão falhou no meio do caminho. Clique em “Buscar informações” para continuar.':`Pronto. ${gbBlocked?'(Google Books limitou as consultas; páginas faltantes podem ser preenchidas depois.) ':''}${S.diversity?'Confira os autores abaixo, principalmente raça/cor.':''}`;
+ }finally{enriching=false;btn.disabled=false;refresh(true)}}
+
+/* ============ propagation by author ============ */
+const AFIELDS=['country','gender','race','lgbt'];
+function propagateFrom(b){
+ const k=akey(b.author);if(!k)return;
+ for(const o of S.books){if(o!==b&&akey(o.author)===k)for(const f of AFIELDS)if(b[f]&&!o[f])o[f]=b[f]}}
+function propagateAll(){S.books.forEach(propagateFrom)}
+
+/* ============ derived ============ */
+const yearBooks=()=>S.books.filter(b=>!b.date||b.date.startsWith(String(S.year)));
+function stats(bs){
+ const n=bs.length,pages=sum(bs.map(b=>b.pages||0));
+ const rated=bs.filter(b=>b.rating>0);
+ const months=Array(12).fill(0);bs.forEach(b=>{if(b.date)months[+b.date.slice(5,7)-1]++});
+ const maxM=Math.max(...months),bestM=maxM>0?months.indexOf(maxM):-1;
+ const count=(arr)=>{const m={};arr.forEach(x=>{if(x)m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+ const genres=count(bs.map(b=>b.genre));
+ const countries=count(bs.map(b=>b.country));
+ const aMap={};bs.forEach(b=>{const k=akey(b.author);if(k){(aMap[k]=aMap[k]||{name:firstAuthor(b.author),n:0}).n++}});
+ const authors=Object.values(aMap).sort((a,b)=>b.n-a.n);
+ const dim=(known,pred)=>{const k=bs.filter(known);const c=k.filter(pred).length;return{known:k.length,count:c,pct:k.length?c/k.length*100:null}};
+ const D={
+  women:dim(b=>b.gender,b=>b.gender==='mulher'),
+  men:dim(b=>b.gender,b=>b.gender==='homem'),
+  br:dim(b=>b.country,b=>b.country==='Brasil'),
+  negros:dim(b=>b.race,b=>b.race==='preta'||b.race==='parda'),
+  pretos:dim(b=>b.race,b=>b.race==='preta'),
+  indig:dim(b=>b.race,b=>b.race==='indigena'),
+  lgbt:{known:n,count:bs.filter(b=>b.lgbt).length,pct:n?bs.filter(b=>b.lgbt).length/n*100:null}
+ };
+ const now=new Date(),isCur=now.getFullYear()===S.year;
+ const days=isCur?Math.max(1,Math.ceil((now-new Date(S.year,0,1))/864e5)+1):(S.year%4===0?366:365);
+ const withP=bs.filter(b=>b.pages>0);
+ const longest=withP.slice().sort((a,b)=>b.pages-a.pages)[0],shortest=withP.slice().sort((a,b)=>a.pages-b.pages)[0];
+ const favs=bs.slice().sort((a,b)=>(b.rating-a.rating)||((b.date||'')<(a.date||'')?-1:1));
+ const tagged=bs.filter(b=>b.country&&b.gender&&b.race).length;
+ return{n,pages,avgPages:n?pages/withP.length||0:0,ppd:pages/days,days,avgRating:rated.length?sum(rated.map(b=>b.rating))/rated.length:0,nRated:rated.length,
+  months,bestM,maxM,perMonth:n/(isCur?Math.max(1,now.getMonth()+1):12),genres,countries,authors,D,longest,shortest,favs,tagged,
+  fiveStars:bs.filter(b=>b.rating>=5).length,top:withP.slice().sort((a,b)=>b.pages-a.pages).slice(0,5),oldest:bs.filter(b=>b.year>0).sort((a,b)=>a.year-b.year)[0]}
+}
+const PERSONAS=[
+ {n:'Cidadã(o) do mundo',r:'autores de 6 ou mais países',div:1,t:s=>s.countries.length>=6,d:s=>`Você passeou por ${s.countries.length} países nas suas leituras. A estante tem passaporte carimbado.`},
+ {n:'Maratonista de tijolões',r:'média de 450+ páginas por livro',t:s=>s.avgPages>=450,d:s=>`Média de ${nf(Math.round(s.avgPages))} páginas por livro. Você não tem medo de volume.`},
+ {n:'Devoradora(or) de livros',r:'4 ou mais livros por mês',t:s=>s.perMonth>=4,d:s=>`Mais de ${f1(s.perMonth)} livros por mês. Quando você começa, não para.`},
+ {n:'Nacional e orgulhosa(o)',r:'70%+ de autores brasileiros',div:1,t:s=>s.D.br.pct!=null&&s.D.br.pct>=70,d:s=>`${Math.round(s.D.br.pct)}% dos seus livros são de autores brasileiros. A literatura daqui agradece.`},
+ {n:'Estante de autoras',r:'70%+ de autoras mulheres',div:1,t:s=>s.D.women.pct!=null&&s.D.women.pct>=70,d:s=>`${Math.round(s.D.women.pct)}% do que você leu foi escrito por mulheres.`},
+ {n:'Leitor(a) sem fronteiras de gênero',r:'5 ou mais gêneros literários',t:s=>s.genres.length>=5,d:s=>`${s.genres.length} gêneros diferentes no ano. Curiosidade é com você.`},
+ {n:'Leitura com constância',r:'perfil padrão, para quem não se encaixa nos outros',t:()=>true,d:s=>`Livro a livro, você fechou o ano com ${nf(s.n)} histórias na bagagem.`}];
+function persona(s){if(!s.n)return null;const p=PERSONAS.find(p=>(!p.div||S.diversity)&&p.t(s));return[p.n,p.d(s)]}
+
+/* ============ table ============ */
+const COUNTRIES=['Brasil','Portugal','Estados Unidos','Reino Unido','Angola','Moçambique','Cabo Verde','Nigéria','África do Sul','Egito','França','Itália','Espanha','Alemanha','Rússia','Irlanda','Suécia','Noruega','Turquia','Japão','Coreia do Sul','China','Índia','Canadá','México','Cuba','Colômbia','Peru','Chile','Argentina','Uruguai'];
+const opt=(arr,v)=>arr.map(([val,l])=>`<option value="${val}"${val===v?' selected':''}>${l}</option>`).join('');
+const O_RATING=[['0','—'],...[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(x=>[String(x),f1(x)+' ★'])];
+const O_GENDER=[['','—'],['mulher','Mulher'],['homem','Homem'],['nb','Não-binárie / outro']];
+const O_RACE=[['','—'],['preta','Preta'],['parda','Parda'],['branca','Branca'],['indigena','Indígena'],['amarela','Amarela']];
+function renderTable(){
+ const bs=yearBooks();
+ $('#tbody').innerHTML=bs.map(b=>`<tr data-id="${b.id}">
+  <td class="t"><input data-f="title" value="${esc(b.title)}"></td>
+  <td class="a"><input data-f="author" value="${esc(b.author)}"></td>
+  <td class="n"><input data-f="pages" type="number" min="0" value="${b.pages||''}"></td>
+  <td><input data-f="genre" list="dlGenres" value="${esc(b.genre)}"></td>
+  <td><button class="del" title="Remover" data-del>×</button></td></tr>`).join('')||`<tr><td colspan="5"><div class="empty">Nenhum livro ainda. Importe um arquivo, cole uma lista ou adicione manualmente.</div></td></tr>`;
+ $('#dlCountries').innerHTML=COUNTRIES.map(c=>`<option value="${c}">`).join('');
+ $('#dlGenres').innerHTML=[...new Set([...Object.values(GENRE_PT),...S.books.map(b=>b.genre)])].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('')}
+function authorList(){
+ const m=new Map();
+ yearBooks().forEach(b=>{const k=akey(b.author);if(!k)return;let a=m.get(k);if(!a)m.set(k,a={key:k,name:firstAuthor(b.author),books:[],country:'',gender:'',race:'',lgbt:false});
+  a.books.push(b);for(const f of ['country','gender','race'])if(!a[f]&&b[f])a[f]=b[f];if(b.lgbt)a.lgbt=true});
+ const miss=a=>(a.country?0:1)+(a.gender?0:1)+(a.race?0:1);
+ return[...m.values()].sort((a,b)=>miss(b)-miss(a)||a.name.localeCompare(b.name))}
+function renderAuthors(){
+ const L=authorList();$('#aCount').textContent=L.length?`· ${L.length}`:'';
+ $('#atbody').innerHTML=L.map(a=>{const meta=S.authors[a.key]||{},auto=meta.auto||[];
+  const cls=f=>a[f]===''||a[f]===false&&f!=='lgbt'?'miss':auto.includes(f)?'auto':'';
+  const src=meta.status==='found'?`<a href="https://www.wikidata.org/wiki/${meta.qid}" target="_blank" rel="noopener">Wikidata ↗</a>`:meta.status==='notfound'?'não encontrado':'manual';
+  return`<tr data-k="${esc(a.key)}"><td><b>${esc(a.name)}</b></td><td style="text-align:center">${a.books.length}</td>
+  <td class="${cls('country')}"><input data-f="country" list="dlCountries" value="${esc(a.country)}"></td>
+  <td class="${cls('gender')}"><select data-f="gender">${opt(O_GENDER,a.gender)}</select></td>
+  <td class="${cls('race')}"><select data-f="race">${opt(O_RACE,a.race)}</select></td>
+  <td class="${auto.includes('lgbt')?'auto':''}" style="text-align:center"><input data-f="lgbt" type="checkbox"${a.lgbt?' checked':''}></td>
+  <td class="src">${src}</td></tr>`}).join('')||`<tr><td colspan="7"><div class="empty">Os autores aparecem aqui.</div></td></tr>`}
+$('#atbody').addEventListener('change',e=>{
+ const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
+ const k=tr.dataset.k;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(f==='country')v=normCountry(v);
+ for(const b of S.books)if(akey(b.author)===k)b[f]=v;
+ const meta=S.authors[k]=S.authors[k]||{status:'manual',qid:'',auto:[]};
+ meta.auto=(meta.auto||[]).filter(x=>x!==f);
+ e.target.closest('td').className=(f!=='lgbt'&&!v)?'miss':'';
+ if(f==='country')e.target.value=v;
+ refresh(false)});
+$('#tbody').addEventListener('change',e=>{
+ const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
+ const b=S.books.find(x=>x.id===tr.dataset.id);if(!b)return;
+ let v=e.target.value;
+ if(f==='pages'||f==='year')v=parseInt(v)||0;
+ if(f==='rating')v=parseFloat(v)||0;
+ if(f==='genre')v=prettyGenre(v);
+ b[f]=v;
+ if(f==='author'||f==='title'){if(f==='author')propagateFrom(b);refresh(true)}else refresh(false)});
+$('#tbody').addEventListener('click',e=>{
+ if(!e.target.matches('[data-del]'))return;
+ const id=e.target.closest('tr').dataset.id;S.books=S.books.filter(b=>b.id!==id);refresh(true)});
+
+/* ============ dashboard ============ */
+function bar(label,pct,val,color){return`<div class="bar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,pct))}%${color?`;background:${color}`:''}"></div></div><span class="val">${val}</span></div>`}
+function renderDash(){
+ const bs=yearBooks(),s=stats(bs),el=$('#dash'),dv=S.diversity;
+ if(!s.n){el.innerHTML='<div class="empty">Importe seus livros pra ver a retrospectiva aqui.</div>';return}
+ const D=s.D,pc=d=>d.pct==null?'—':Math.round(d.pct)+'%';
+ const dimRow=(l,d,c)=>bar(l,d.pct||0,d.pct==null?'sem dados':`${pc(d)} · ${d.count}/${d.known}`,c);
+ const p=persona(s);
+ el.innerHTML=`
+ <div class="grid g4">
+  <div class="stat"><div class="v">${nf(s.n)}</div><div class="l">livros lidos</div></div>
+  <div class="stat g"><div class="v">${nf(s.pages)}</div><div class="l">páginas${bs.some(b=>!b.pages)?` <small>(${bs.filter(b=>!b.pages).length} sem nº de páginas)</small>`:''}</div></div>
+  <div class="stat y"><div class="v">${f1(s.ppd)}</div><div class="l">páginas por dia</div></div>
+  <div class="stat"><div class="v">${nf(s.authors.length)}</div><div class="l">autores diferentes</div></div>
+ </div>
+ ${p?`<div class="persona"><small style="opacity:.6;letter-spacing:.1em">SEU PERFIL LEITOR</small><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>
+  <details class="pf"><summary>Ver todos os perfis possíveis</summary><ul>${PERSONAS.filter(x=>!x.div||dv).map(x=>`<li><b>${esc(x.n)}</b>: ${esc(x.r)}</li>`).join('')}</ul><p style="font-size:12px">O primeiro da lista que combinar com a sua estante vence.</p></details></div>`:''}
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>Os maiores do ano</h3>
+   <div class="rec" style="margin-top:10px">${s.top.map((b,i)=>`<div><small>${i+1}º · ${nf(b.pages)} págs</small><strong>${esc(b.title)}</strong> <span style="color:var(--muted)">${esc(b.author)}</span></div>`).join('')||'<span style="color:var(--muted)">Sem nº de páginas ainda: use “Buscar informações”.</span>'}</div></div>
+  <div class="card"><h3>Gêneros</h3>
+   <div class="bars" style="margin-top:12px">${s.genres.slice(0,7).map(([g,n])=>bar(g,n/s.genres[0][1]*100,n)).join('')||'<span style="color:var(--muted)">Sem gêneros ainda: use “Buscar informações”.</span>'}</div></div>
+  ${dv?`<div class="card"><h3>Diversidade da estante</h3>
+   <div class="bars" style="margin-top:12px">
+    ${dimRow('Autoras mulheres',D.women)}
+    ${dimRow('Autores brasileiros',D.br,'#2a6f5b')}
+    ${dimRow('Autores negros*',D.negros,'#e4572e')}
+    ${dimRow('Autores indígenas',D.indig,'#c98a05')}
+    ${dimRow('Autores LGBTQIA+',D.lgbt,'#7b4fa3')}
+   </div>
+   <p style="margin:12px 0 0;font-size:13px">*pretos + pardos (${D.pretos.known?`${D.pretos.count} pretos`:'sem dados'}). Percentuais sobre os livros com a informação preenchida.${s.tagged<s.n?` Faltam dados em ${s.n-s.tagged} livro(s): veja a tabela de autores no passo 2.`:''}</p></div>
+  <div class="card"><h3>Países dos autores <span style="color:var(--muted);font-size:16px">· ${s.countries.length}</span></h3>
+   <div class="chips" style="margin-top:12px">${s.countries.map(([c,n])=>`<span class="chip">${esc(c)} <b>${n}</b></span>`).join('')||'<span style="color:var(--muted)">Preencha o país dos autores no passo 2.</span>'}</div></div>`:''}
+  <div class="card"><h3>Recordes</h3>
+   <div class="rec" style="margin-top:10px">
+    ${s.longest?`<div><small>Maior livro · ${nf(s.longest.pages)} págs</small><strong>${esc(s.longest.title)}</strong></div><div><small>Menor livro · ${nf(s.shortest.pages)} págs</small><strong>${esc(s.shortest.title)}</strong></div>`:''}
+    ${s.authors[0]?`<div><small>Autor(a) mais lido(a)</small><strong>${esc(s.authors[0].name)}</strong> <span style="color:var(--muted)">${s.authors[0].n} livro(s)</span></div>`:''}
+    ${s.pages?`<div><small>Se empilhasse tudo…</small><strong>≈ ${nf(Math.round(s.pages*.008))} cm de livros</strong></div>`:''}
+   </div></div>
+ </div>`}
+
+/* ============ canvas slides ============ */
+const W=1080,H=1350,M=90;
+function txt(c,s,x,y,o={}){
+ const{size=40,weight=400,font=SANS,color='#000',align='left',maxW=0,lh=1.15,maxLines=99,italic=false,ls=0}=o;
+ c.font=`${italic?'italic ':''}${weight} ${size}px ${font}`;c.fillStyle=color;c.textAlign=align;c.textBaseline='alphabetic';
+ try{c.letterSpacing=ls+'px'}catch(e){}
+ const lines=[];
+ String(s).split('\n').forEach(par=>{
+  if(!maxW){lines.push(par);return}
+  let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t});lines.push(line)});
+ const out=lines.slice(0,maxLines);
+ if(lines.length>maxLines){let l=out[maxLines-1];while(l.length>1&&c.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[maxLines-1]=l.trimEnd()+'…'}
+ out.forEach((l,i)=>c.fillText(l,x,y+i*size*lh));
+ try{c.letterSpacing='0px'}catch(e){}
+ return y+(out.length-1)*size*lh}
+function fit(c,s,maxW,size,weight,font){c.font=`${weight} ${size}px ${font}`;while(size>20&&c.measureText(s).width>maxW){size-=2;c.font=`${weight} ${size}px ${font}`}return size}
+function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
+let OFF=0;
+function frame(c,i,total,th){
+ const HH=c.canvas.height;
+ c.fillStyle=th.bg;c.fillRect(0,-OFF,W,HH);
+ const decor=i%2?[-30,HH-OFF+10,150,th.acc2]:[W-10,-70-OFF,130,th.accent];
+ c.globalAlpha=.9;c.beginPath();c.arc(decor[0],decor[1],decor[2],0,7);c.fillStyle=decor[3];c.fill();c.globalAlpha=1;
+ txt(c,`RETRO LITERÁRIA ${S.year}`,M,100,{size:24,weight:700,color:th.fg,ls:4});
+ txt(c,`${i+1}/${total}`,W-M,100,{size:24,weight:700,color:th.fg,align:'right'});
+ if(S.handle)txt(c,S.handle,W/2,H-60,{size:30,weight:600,color:th.muted,align:'center'})}
+const H1=(c,t,th,sub)=>{const sz=fit(c,t,W-2*M,86,700,SERIF);txt(c,t,M,230,{size:sz,weight:700,font:SERIF,color:th.fg});if(sub)txt(c,sub,M,290,{size:34,color:th.muted,maxW:W-2*M})};
+const stars=r=>r?f1(r)+' ★':'';
+
+const SLIDES=[
+ {name:'Capa',draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  txt(c,'Minha\nretrospectiva\nliterária',M,330,{size:124,weight:700,font:SERIF,color:th.fg,lh:1.04});
+  txt(c,String(S.year),M,860,{size:230,weight:700,font:SERIF,italic:true,color:th.accent});
+  const bs=yearBooks().slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1).slice(0,26);
+  const cols=[th.accent,th.acc2,th.acc3,th.fg];
+  if(bs.length){const gap=8,w=(W-2*M-gap*(bs.length-1))/bs.length,max=Math.max(...bs.map(b=>b.pages||250));
+   bs.forEach((b,k)=>{const h=150+((b.pages||250)/max)*170;rr(c,M+k*(w+gap),1230-h,w,h,5,cols[k%4])})}
+  c.fillStyle=th.fg;c.fillRect(M-10,1236,W-2*M+20,6)}},
+ {name:'Em números',draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Em números',th);
+  const cards=[[nf(s.n),'livros lidos',th.accent],[nf(s.pages),'páginas',th.acc2],[f1(s.ppd),'páginas por dia',th.accent],[nf(s.authors.length),'autores diferentes',th.acc2]];
+  cards.forEach(([v,l,col],k)=>{const x=M+(k%2)*(440+40),y=320+Math.floor(k/2)*(330+30);
+   rr(c,x,y,440,330,28,th.card);
+   const sz=fit(c,v,380,150,700,SERIF);txt(c,v,x+30,y+190,{size:sz,weight:700,font:SERIF,color:col});
+   txt(c,l,x+30,y+270,{size:38,color:th.muted})});
+  }},
+ {name:'Livros em cm',pg:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  const cm=Math.max(1,Math.round(s.pages*.008));
+  txt(c,'Se eu empilhasse\ntodos os meus livros…',M,235,{size:68,weight:700,font:SERIF,color:th.fg,lh:1.08});
+  const val=`${nf(cm)} cm`;const sz=fit(c,val,W-2*M,250,700,SERIF);
+  txt(c,val,M,540,{size:sz,weight:700,font:SERIF,italic:true,color:th.accent});
+  const ref=[[12,'uma xícara'],[25,'um gato'],[60,'um labrador'],[75,'uma mesa de jantar'],[110,'uma criança de 5 anos'],[170,'uma pessoa adulta'],[210,'uma porta'],[300,'um pé-direito de casa'],[500,'uma girafa']].filter(r=>r[0]<=cm).pop();
+  txt(c,ref?`Mais alto que ${ref[1]}.`:'Um começo e tanto!',M,625,{size:46,weight:700,color:th.fg,maxW:W-2*M});
+  txt(c,`${nf(s.pages)} páginas em ${nf(s.n)} livros`,M,685,{size:32,color:th.muted});
+  const bk=yearBooks().filter(b=>b.pages>0),cols=[th.accent,th.acc2,th.acc3,th.fg],tot=sum(bk.map(b=>b.pages)),maxH=440;
+  let hs=bk.map(b=>Math.max(5,b.pages/tot*maxH));const k0=Math.min(1,maxH/sum(hs));hs=hs.map(h=>h*k0);
+  let y=1230;bk.forEach((b,k)=>{const h=hs[k],w=430+((k*137)%170),x=(W-w)/2+(((k*53)%50)-25);y-=h;rr(c,x,y,w,Math.max(2,h-2),Math.min(8,h/2),cols[k%4])});
+  c.fillStyle=th.fg;c.fillRect(M,1232,W-2*M,6)}},
+ {name:'Perfil leitor',draw(c,s,th,i,t){
+  frame(c,i,t,th);const p=persona(s);
+  txt(c,'SEU PERFIL LEITOR',M,340,{size:30,weight:700,color:th.accent,ls:5});
+  let y=txt(c,p[0],M,500,{size:132,weight:700,font:SERIF,color:th.fg,maxW:W-2*M,lh:1.02});
+  y=txt(c,p[1],M,y+120,{size:46,color:th.fg,maxW:W-2*M,lh:1.3});
+  rr(c,M,1090,W-2*M,110,55,th.card);
+  txt(c,`${nf(s.n)} livros  ·  ${nf(s.pages)} páginas`,W/2,1158,{size:40,weight:700,color:th.fg,align:'center'})}},
+ {name:'Maiores do ano',draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Os maiores do ano',th);
+  if(!s.top.length)txt(c,'Sem nº de páginas ainda.',M,400,{size:36,color:th.muted});
+  s.top.forEach((b,k)=>{const y=370+k*165;
+   txt(c,String(k+1),M,y+50,{size:110,weight:700,font:SERIF,italic:true,color:k%2?th.acc2:th.accent});
+   txt(c,b.title,M+120,y,{size:42,weight:700,font:SERIF,color:th.fg,maxW:W-2*M-120,maxLines:2,lh:1.1});
+   const two=c.measureText(b.title).width>W-2*M-120;
+   txt(c,`${b.author}  ·  ${nf(b.pages)} págs`,M+120,y+(two?100:52),{size:30,color:th.muted,maxW:W-2*M-120,maxLines:1})})}},
+ {name:'Diversidade',div:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Diversidade na estante',th);
+  const D=s.D,rows=[['Autoras mulheres',D.women,th.accent],['Autores brasileiros',D.br,th.acc2],['Autores negros',D.negros,th.accent],['Autores LGBTQIA+',D.lgbt,th.acc2]];
+  if(D.indig.count)rows.splice(3,0,['Autores indígenas',D.indig,th.acc3]);
+  const step=rows.length>4?175:215,y0=rows.length>4?340:360;
+  rows.forEach(([l,d,col],k)=>{const y=y0+k*step;
+   txt(c,l,M,y,{size:38,weight:600,color:th.fg});
+   txt(c,d.pct==null?'—':Math.round(d.pct)+'%',W-M,y+6,{size:92,weight:700,font:SERIF,color:col,align:'right'});
+   rr(c,M,y+26,W-2*M,34,17,th.card);if(d.pct)rr(c,M,y+26,Math.max(34,(W-2*M)*d.pct/100),34,17,col);
+   txt(c,d.pct==null?'sem dados':`${d.count} de ${d.known} livros`,M,y+100,{size:28,color:th.muted})});
+  if(D.negros.known)txt(c,'*negros = pretos + pardos',M,1215,{size:26,color:th.muted})}},
+ {name:'Mundo',div:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Pela estante, pelo mundo',th);
+  const k=s.countries.length;
+  txt(c,String(k),M,640,{size:300,weight:700,font:SERIF,color:th.accent,italic:true});
+  txt(c,k===1?'país':'países',M+(String(k).length*170)+40,640,{size:70,weight:600,font:SERIF,color:th.fg});
+  let x=M,y=740;c.font=`600 34px ${SANS}`;
+  for(const[cn,n]of s.countries.slice(0,24)){const label=`${cn}  ${n}`,w=c.measureText(label).width+44;
+   if(x+w>W-M){x=M;y+=78}if(y>1220)break;
+   rr(c,x,y,w,58,29,th.card);txt(c,cn,x+22,y+40,{size:34,weight:600,color:th.fg});
+   const cw=c.measureText(cn+'  ').width;txt(c,String(n),x+22+cw,y+40,{size:34,weight:700,color:th.accent});x+=w+14}
+  if(!k)txt(c,'Preencha o país dos autores.',M,780,{size:36,color:th.muted})}},
+ {name:'Gêneros',draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'O que você mais leu',th);
+  const g=s.genres.slice(0,6);if(!g.length)txt(c,'Preencha os gêneros dos livros.',M,400,{size:36,color:th.muted});
+  g.forEach(([name,n],k)=>{const y=380+k*140;
+   txt(c,name,M,y,{size:40,weight:600,color:th.fg,maxW:700,maxLines:1});
+   txt(c,String(n),W-M,y,{size:46,weight:700,font:SERIF,color:th.accent,align:'right'});
+   rr(c,M,y+22,W-2*M,30,15,th.card);rr(c,M,y+22,Math.max(30,(W-2*M)*n/g[0][1]),30,15,k%2?th.acc2:th.accent)})}},
+ {name:'Recordes',draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Recordes do ano',th);
+  const items=[];
+  if(s.longest)items.push(['MAIOR LIVRO',s.longest.title,`${nf(s.longest.pages)} páginas`],['MENOR LIVRO',s.shortest.title,`${nf(s.shortest.pages)} páginas`]);
+  if(s.authors[0])items.push(['AUTOR(A) MAIS LIDO(A)',s.authors[0].name,`${s.authors[0].n} livro${s.authors[0].n>1?'s':''}`]);
+  items.forEach(([l,v,e],k)=>{const y=340+k*230;
+   c.fillStyle=th.fg;c.globalAlpha=.25;c.fillRect(M,y-50,W-2*M,2);c.globalAlpha=1;
+   txt(c,l,M,y,{size:26,weight:700,color:th.accent,ls:3});
+   txt(c,v,M,y+70,{size:56,weight:700,font:SERIF,color:th.fg,maxW:W-2*M,maxLines:2,lh:1.05});
+   const two=c.measureText(v).width>W-2*M;
+   txt(c,e,M,y+(two?200:132),{size:32,color:th.muted})})}},
+ {name:'Top 3',fav:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);H1(c,'Meu top 3 do ano',th);
+  favBooks().forEach((b,k)=>{if(!b)return;const y=390+k*285;
+   txt(c,String(k+1),M,y+110,{size:200,weight:700,font:SERIF,italic:true,color:[th.accent,th.acc2,th.acc3][k]});
+   const ey=txt(c,b.title,M+170,y+10,{size:50,weight:700,font:SERIF,color:th.fg,maxW:W-2*M-170,maxLines:3,lh:1.08});
+   txt(c,b.author,M+170,ey+50,{size:32,color:th.muted,maxW:W-2*M-170,maxLines:1})})}},
+ {name:'Minha meta',goal:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  txt(c,'MINHA META',M,330,{size:30,weight:700,color:th.accent,ls:5});
+  txt(c,`pra ${S.year+1}`,M,470,{size:120,weight:700,font:SERIF,italic:true,color:th.fg});
+  const g=S.goalText,sz=g.length<=28?104:g.length<=55?84:68;
+  const y=txt(c,g,M,640,{size:sz,weight:700,font:SERIF,color:th.fg,maxW:W-2*M,maxLines:5,lh:1.08});
+  c.fillStyle=th.accent;c.fillRect(M,y+60,200,10);
+  txt(c,'Me acompanha nessa? 📚',M,y+170,{size:44,color:th.muted})}},
+ {name:'Encerramento',draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  txt(c,'Bora pra',M,450,{size:140,weight:700,font:SERIF,color:th.fg});
+  txt(c,String(S.year+1)+'?',M,640,{size:240,weight:700,font:SERIF,italic:true,color:th.accent});
+  txt(c,`E você,\no que leu em ${S.year}?`,M,880,{size:70,color:th.fg,lh:1.15});
+  txt(c,'Conta aqui nos comentários 👇',M,1060,{size:40,color:th.muted})}}
+];
+const HS=1920,slideCanvases={post:[],story:[]};
+const favBooks=()=>[0,1,2].map(k=>yearBooks().find(b=>b.id===(S.favs||[])[k])||null);
+const activeSlides=()=>{const pg=sum(yearBooks().map(b=>b.pages||0));return SLIDES.filter(x=>(!x.div||S.diversity)&&(!x.fav||favBooks().some(Boolean))&&(!x.goal||S.goalText)&&(!x.pg||pg>0))};
+let FMT=S.fmt==='story'?'story':'post';
+function applyFmt(){
+ $('#slides').className='slides '+FMT;
+ document.querySelectorAll('#slides canvas').forEach(cv=>cv.style.display=cv.dataset.fm===FMT?'block':'none');
+ document.querySelectorAll('#fmtSeg button').forEach(b=>b.classList.toggle('on',b.dataset.fm===FMT))}
+function buildSlideGrid(){
+ const g=$('#slides');g.innerHTML='';slideCanvases.post.length=0;slideCanvases.story.length=0;
+ activeSlides().forEach((sl,i)=>{
+  const f=document.createElement('figure');
+  for(const fm of ['post','story']){const cv=document.createElement('canvas');cv.width=W;cv.height=fm==='post'?H:HS;cv.dataset.fm=fm;slideCanvases[fm].push(cv);f.appendChild(cv)}
+  const cap=document.createElement('figcaption');
+  cap.innerHTML=`<span>${i+1} · ${sl.name}</span><span class="dls"></span>`;
+  for(const fm of ['post','story']){const b=document.createElement('button');b.textContent='Baixar '+fm;b.onclick=()=>dl(i,fm);cap.querySelector('.dls').appendChild(b)}
+  f.appendChild(cap);g.appendChild(f)});
+ applyFmt()}
+const drawSlides=debounce(()=>{
+ const s=stats(yearBooks()),th=theme(),act=activeSlides();
+ if(slideCanvases.post.length!==act.length)buildSlideGrid();
+ act.forEach((sl,i)=>{
+  for(const fm of ['post','story']){
+   const c=slideCanvases[fm][i].getContext('2d');OFF=fm==='story'?(HS-H)/2:0;
+   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,c.canvas.height);c.save();c.translate(0,OFF);
+   if(!s.n){frame(c,i,act.length,th);txt(c,'Importe seus livros pra gerar o post.',M,500,{size:50,font:SERIF,color:th.fg,maxW:W-2*M})}
+   else sl.draw(c,s,th,i,act.length);
+   c.restore()}
+  OFF=0})},120);
+const fname=(i,fm)=>`retro-${S.year}-${String(i+1).padStart(2,'0')}-${norm(activeSlides()[i].name).replace(/\W+/g,'-')}-${fm}.png`;
+const blobOf=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+function saveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function dl(i,fm){saveBlob(await blobOf(slideCanvases[fm][i]),fname(i,fm))}
+
+/* minimal zip (store) */
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const lh=new DataView(new ArrayBuffer(30));
+  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(lh.buffer),nm,f.data);
+  const ch=new DataView(new ArrayBuffer(46));
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz}
+ const cds=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
+async function dlZip(){
+ if(!yearBooks().length){toast('Importe livros primeiro.');return}
+ const files=[];
+ for(const fm of ['post','story'])for(let i=0;i<slideCanvases[fm].length;i++)files.push({name:`${fm}/${fname(i,fm)}`,data:new Uint8Array(await(await blobOf(slideCanvases[fm][i])).arrayBuffer())});
+ files.push({name:'legenda.txt',data:new TextEncoder().encode($('#caption').value)});
+ saveBlob(makeZip(files),`retro-${S.year}-instagram.zip`)}
+
+/* ============ caption ============ */
+function genCaption(){
+ const s=stats(yearBooks());if(!s.n){$('#caption').value='';return}
+ const D=s.D,L=[];
+ L.push(`📚 Minha retrospectiva literária ${S.year}`,'');
+ L.push(`Li ${nf(s.n)} livro${s.n>1?'s':''}${s.pages?` (${nf(s.pages)} páginas!)`:''}, uma média de ${f1(s.perMonth)} por mês.`);
+ const pf=persona(s);if(pf)L.push(`✨ Meu perfil leitor: ${pf[0]}`);
+ if(s.longest)L.push(`📖 Maior leitura: ${s.longest.title} (${nf(s.longest.pages)} páginas)`);
+ const dv=[];
+ if(D.women.pct!=null)dv.push(`${Math.round(D.women.pct)}% mulheres`);
+ if(D.br.pct!=null)dv.push(`${Math.round(D.br.pct)}% autores brasileiros`);
+ if(D.negros.pct!=null)dv.push(`${Math.round(D.negros.pct)}% autores negros`);
+ if(D.indig.count)dv.push(`${Math.round(D.indig.pct)}% indígenas`);
+ if(D.lgbt.count)dv.push(`${Math.round(D.lgbt.pct)}% LGBTQIA+`);
+ if(S.diversity&&dv.length)L.push('',`🌎 Diversidade na estante: ${dv.join(' · ')}${s.countries.length>1?` · autores de ${s.countries.length} países`:''}`);
+ if(S.goalText)L.push('',`🎯 Minha meta pra ${S.year+1}: ${S.goalText}`);
+ L.push('',`E você, o que leu em ${S.year}? Conta nos comentários 👇`,'',`#retrospectiva${S.year} #livroslidos #leituras${S.year} #bookstagram #bookstagrambrasil #literaturabrasileira #dicadeleitura #lendo`);
+ $('#caption').value=L.join('\n');S.caption=$('#caption').value;save()}
+
+/* ============ glue ============ */
+function updateProgress(){
+ const L=authorList(),k=L.filter(a=>a.country&&a.gender&&a.race).length;
+ $('#progLabel').textContent=`${k} de ${L.length} autores com país, gênero e raça/cor preenchidos`;
+ $('#prog').style.width=(L.length?k/L.length*100:0)+'%'}
+function refresh(table){
+ save();document.querySelectorAll('.ny').forEach(e=>e.textContent=S.year+1);document.querySelectorAll('.yl').forEach(e=>e.textContent=S.year);
+ if(table){renderTable();renderAuthors();if(typeof renderFavs==='function')renderFavs()}
+ updateProgress();renderDash();drawSlides();genCaption()}
+
+function buildThemes(){
+ $('#themes').innerHTML=THEMES.map(t=>`<button data-t="${t.id}" title="${t.id}" class="${t.id===S.theme?'on':''}" style="background:${t.bg}"><i style="background:${t.accent}"></i></button>`).join('');
+ $('#themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;buildThemes();save();drawSlides()}}
+
+function demo(){
+ const mk=(t,a,p,d,r,g,c,ge,ra,l)=>mkBook({title:t,author:a,pages:p,date:`${S.year}-${d}`,rating:r,genre:g,country:c,gender:ge,race:ra,lgbt:!!l});
+ S.books=S.books.filter(b=>!b._demo);
+ const L=[mk('O Rio das Marés','Aline Prado',264,'01-12',4.5,'Romance','Brasil','mulher','preta'),
+ mk('Cartas do Sertão','Mateus Aragão',312,'01-28',4,'Romance','Brasil','homem','parda'),
+ mk('A Casa das Sete Luas','Helena Duarte',428,'02-09',5,'Fantasia','Portugal','mulher','branca'),
+ mk('Fronteiras','Kofi Mensah',356,'02-23',4,'Ficção','Nigéria','homem','preta'),
+ mk('Sal e Cinzas','Aline Prado',198,'03-05',4,'Poesia','Brasil','mulher','preta'),
+ mk('Atlas das Ausências','Yuki Tanabe',240,'03-17',3.5,'Ficção','Japão','mulher','amarela'),
+ mk('Tijolão do Império','Edmund Hale',812,'04-14',3,'História','Reino Unido','homem','branca'),
+ mk('Memórias de uma Aldeia','Ana Tuxá',176,'04-26',5,'Memórias','Brasil','mulher','indigena'),
+ mk('O Último Verão em Luanda','Teresa Bento',290,'05-08',4.5,'Romance','Angola','mulher','preta'),
+ mk('Manual de Hábitos','Rick Palmer',220,'05-20',2.5,'Autoajuda','Estados Unidos','homem','branca'),
+ mk('Corpo, Território','Dandara Lemos',204,'06-03',5,'Ensaio','Brasil','mulher','parda',true),
+ mk('Noites de Buenos Aires','Lucía Ferrer',330,'06-19',4,'Romance','Argentina','mulher','branca'),
+ mk('Quadrinhos da Quebrada','Caio Ribeiro',144,'07-04',4,'Quadrinhos','Brasil','homem','preta'),
+ mk('Estrela de Papel','Marina Costa',380,'07-22',3.5,'Young adult','Brasil','mulher','branca',true),
+ mk('Cidades Invisíveis do Sul','Omar Haddad',270,'08-10',4,'Ficção','Egito','homem','branca'),
+ mk('A Língua Que Sobrou','Sofia Cardoso',230,'08-29',4.5,'Ensaio','Moçambique','mulher','preta'),
+ mk('Ferro e Açúcar','Júlio Barreto',512,'09-15',4,'História','Brasil','homem','parda'),
+ mk('Dias de Chuva em Seul','Min-ji Park',276,'10-02',3.5,'Romance','Coreia do Sul','mulher','amarela'),
+ mk('Pequeno Tratado do Afeto','Beatriz Nunes',160,'10-30',5,'Poesia','Brasil','mulher','branca',true),
+ mk('Sombras de Lisboa','Rui Almeida',344,'11-18',3,'Policial','Portugal','homem','branca')];
+ L.forEach(b=>b._demo=true);S.books.push(...L);S.handle=S.handle||'@minha.estante';refresh(true);$('#handle').value=S.handle;toast('Exemplo carregado (livros fictícios).')}
+
+/* wiring */
+$('#year').value=S.year;$('#year').onchange=e=>{S.year=+e.target.value||S.year;refresh(true)};
+$('#handle').value=S.handle;$('#handle').oninput=e=>{S.handle=e.target.value.trim();save();drawSlides()};
+$('#goal').value=S.goalText||'';$('#goal').oninput=e=>{S.goalText=e.target.value.trim();save();drawSlides();genCaption()};
+const GOAL_IDEAS=['Ler 30 livros','Ler mais autoras','Ler mais autores negros','Ler mais autores brasileiros','Ler 1 clássico por mês','Terminar os livros parados'];
+$('#goalChips').innerHTML=GOAL_IDEAS.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
+$('#goalChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#goal').value=b.dataset.t;$('#goal').oninput({target:$('#goal')})};
+$('#fmtSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;FMT=b.dataset.fm;S.fmt=FMT;save();applyFmt()};
+function renderFavs(){
+ const bs=yearBooks().slice().sort((a,b)=>a.title.localeCompare(b.title));
+ $('#favs').innerHTML=[0,1,2].map(k=>`<label>${k+1}º lugar<select data-k="${k}"><option value="">— escolher —</option>${bs.map(b=>`<option value="${b.id}"${S.favs[k]===b.id?' selected':''}>${esc(b.title)}</option>`).join('')}</select></label>`).join('')}
+$('#favs').onchange=e=>{const k=+e.target.dataset.k,v=e.target.value;
+ for(let j=0;j<3;j++)if(j!==k&&v&&S.favs[j]===v)S.favs[j]='';
+ S.favs[k]=v;save();renderFavs();drawSlides()};
+renderFavs();
+const drop=$('#drop'),fileIn=$('#file');
+drop.onclick=()=>fileIn.click();fileIn.onchange=e=>{handleFile(e.target.files[0]);fileIn.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');handleFile(e.dataTransfer.files[0])};
+$('#pasteBtn').onclick=importPaste;
+$('#demo').onclick=demo;
+$('#tpl').onclick=()=>saveBlob(new Blob(['\uFEFFtitulo,autor\n"Torto Arado","Itamar Vieira Junior"\n"Americanah","Chimamanda Ngozi Adichie"\n'],{type:'text/csv'}),'modelo-retro-livros.csv');
+$('#addRow').onclick=()=>{const b=mkBook({title:'Novo livro'});S.books.push(b);refresh(true);toast('Linha adicionada: edite na tabela.')};
+$('#enrich').onclick=enrichAll;
+$('#export').onclick=()=>saveBlob(new Blob([JSON.stringify(S.books.map(({id,...b})=>b),null,1)],{type:'application/json'}),`estante-${S.year}.json`);
+$('#clear').onclick=()=>{if(confirm('Apagar todos os livros desta estante?')){S.books=[];S.authors={};refresh(true)}};
+$('#zip').onclick=dlZip;
+$('#copyCap').onclick=async()=>{try{await navigator.clipboard.writeText($('#caption').value);toast('Legenda copiada!')}catch(e){$('#caption').select();document.execCommand('copy');toast('Legenda copiada!')}};
+$('#regenCap').onclick=genCaption;
+$('#caption').oninput=e=>{S.caption=e.target.value;save()};
+
+const dt=$('#divToggle');dt.checked=S.diversity!==false;document.body.classList.toggle('nodiv',!dt.checked);
+dt.onchange=()=>{S.diversity=dt.checked;document.body.classList.toggle('nodiv',!dt.checked);refresh(true);if(dt.checked&&yearBooks().length)enrichAll()};
+if(PIX_KEY){$('#pixKey').textContent=PIX_KEY;$('#pixLine').hidden=false;$('#pixCopy').onclick=async()=>{try{await navigator.clipboard.writeText(PIX_KEY);toast('Chave Pix copiada, obrigada! ☕')}catch(e){toast('Selecione e copie a chave.')}}}
+buildThemes();buildSlideGrid();refresh(true);
+if(location.hash==='#demo')demo();
+</script>
+</body>
+</html>
