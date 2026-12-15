@@ -195,6 +195,9 @@ details.pf{margin-top:14px;font-size:14px}details.pf summary{cursor:pointer;colo
   <div class="card" style="margin-top:14px"><h3>Minha meta de leitura pra <span class="ny"></span></h3><p>Escreva do seu jeito: número de livros, tipo de leitura, o que quiser. Vira um slide só dela (post e story) e entra na legenda.</p>
    <input type="text" id="goal" maxlength="90" placeholder="Ex.: 30 livros e mais autores africanos">
    <div class="chips" id="goalChips" style="margin-top:10px"></div></div>
+  <div class="card" style="margin-top:14px"><h3>Vou começar o ano lendo…</h3><p>Diga qual livro abre <span class="ny"></span>. Vira um slide (post e story) e entra na legenda. Deixe em branco pra não gerar.</p>
+   <div class="opts"><label>Título<input type="text" id="startTitle" maxlength="70" placeholder="Ex.: Torto Arado"></label><label>Autor(a)<input type="text" id="startAuthor" maxlength="50" placeholder="Ex.: Itamar Vieira Junior"></label></div></div>
+  <div class="card" style="margin-top:14px"><h3>Me indica livros pra <span class="ny"></span></h3><p>Último slide: pede indicações livres pros seguidores, sem filtro de gênero. Não precisa preencher nada.</p></div>
   <div class="card" style="margin-top:14px"><h3>Seu top 3 do ano</h3><p>Escolha entre os livros da sua estante. Escolha pelo menos um pra o slide aparecer (post e story).</p><div class="opts" id="favs"></div></div>
   <div class="row" style="margin-top:22px"><div class="seg" id="fmtSeg"><button data-fm="post">Post · 4:5 (feed)</button><button data-fm="story">Story · 9:16</button></div><small style="color:var(--muted)">Os dois formatos são gerados juntos. Cada slide tem os dois botões de download, e o .zip leva tudo.</small></div>
   <div class="slides" id="slides"></div>
@@ -238,7 +241,7 @@ const THEMES=[
  {id:'tutti',bg:'#ffd23f',fg:'#1b1b3a',accent:'#ee4266',acc2:'#3bceac',acc3:'#540d6e',muted:'#4b4a63',card:'#ffe382'},
  {id:'mata',bg:'#1f3d2e',fg:'#f5ecd7',accent:'#f2a65a',acc2:'#e9c46a',acc3:'#e76f51',muted:'#a9b8a3',card:'#2b5340'}
 ];
-let S={favs:['','',''],goalText:'',diversity:true,authors:{},year:new Date().getFullYear()===2026?2026:new Date().getFullYear(),books:[],handle:'',goal:0,theme:'papel',caption:''};
+let S={favs:['','',''],goalText:'',startTitle:'',startAuthor:'',diversity:true,authors:{},year:new Date().getFullYear()===2026?2026:new Date().getFullYear(),books:[],handle:'',goal:0,theme:'papel',caption:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const theme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
@@ -748,16 +751,31 @@ const SLIDES=[
   const y=txt(c,g,M,640,{size:sz,weight:700,font:SERIF,color:th.fg,maxW:W-2*M,maxLines:5,lh:1.08});
   c.fillStyle=th.accent;c.fillRect(M,y+60,200,10);
   txt(c,'Me acompanha nessa? 📚',M,y+170,{size:44,color:th.muted})}},
+ {name:'Começo do ano',start:true,draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  txt(c,`COMEÇANDO ${S.year+1}`,M,330,{size:30,weight:700,color:th.accent,ls:5});
+  txt(c,'Vou começar',M,470,{size:112,weight:700,font:SERIF,color:th.fg});
+  txt(c,'o ano lendo…',M,600,{size:112,weight:700,font:SERIF,italic:true,color:th.accent});
+  rr(c,M,700,W-2*M,420,36,th.card);
+  const ey=txt(c,S.startTitle,M+50,800,{size:S.startTitle.length>34?60:76,weight:700,font:SERIF,color:th.fg,maxW:W-2*M-100,maxLines:4,lh:1.06});
+  if(S.startAuthor)txt(c,S.startAuthor,M+50,ey+60,{size:38,color:th.muted,maxW:W-2*M-100,maxLines:1})}},
  {name:'Encerramento',draw(c,s,th,i,t){
   frame(c,i,t,th);
   txt(c,'Bora pra',M,450,{size:140,weight:700,font:SERIF,color:th.fg});
   txt(c,String(S.year+1)+'?',M,640,{size:240,weight:700,font:SERIF,italic:true,color:th.accent});
   txt(c,`E você,\no que leu em ${S.year}?`,M,880,{size:70,color:th.fg,lh:1.15});
-  txt(c,'Conta aqui nos comentários 👇',M,1060,{size:40,color:th.muted})}}
+  txt(c,'Conta aqui nos comentários 👇',M,1060,{size:40,color:th.muted})}},
+ {name:'Me indica',draw(c,s,th,i,t){
+  frame(c,i,t,th);
+  txt(c,'Me indica',M,480,{size:150,weight:700,font:SERIF,color:th.fg});
+  txt(c,'livros',M,650,{size:150,weight:700,font:SERIF,italic:true,color:th.accent});
+  txt(c,`pra ${S.year+1}?`,M,820,{size:150,weight:700,font:SERIF,color:th.fg});
+  txt(c,'Pode ser qualquer livro.',M,950,{size:44,color:th.muted});
+  txt(c,'Manda nos comentários 📚👇',M,1020,{size:44,weight:600,color:th.fg})}}
 ];
 const HS=1920,slideCanvases={post:[],story:[]};
 const favBooks=()=>[0,1,2].map(k=>yearBooks().find(b=>b.id===(S.favs||[])[k])||null);
-const activeSlides=()=>{const pg=sum(yearBooks().map(b=>b.pages||0));return SLIDES.filter(x=>(!x.div||S.diversity)&&(!x.fav||favBooks().some(Boolean))&&(!x.goal||S.goalText)&&(!x.pg||pg>0))};
+const activeSlides=()=>{const pg=sum(yearBooks().map(b=>b.pages||0));return SLIDES.filter(x=>(!x.div||S.diversity)&&(!x.fav||favBooks().some(Boolean))&&(!x.goal||S.goalText)&&(!x.start||S.startTitle)&&(!x.pg||pg>0))};
 let FMT=S.fmt==='story'?'story':'post';
 function applyFmt(){
  $('#slides').className='slides '+FMT;
@@ -827,6 +845,8 @@ function genCaption(){
  if(D.lgbt.count)dv.push(`${Math.round(D.lgbt.pct)}% LGBTQIA+`);
  if(S.diversity&&dv.length)L.push('',`🌎 Diversidade na estante: ${dv.join(' · ')}${s.countries.length>1?` · autores de ${s.countries.length} países`:''}`);
  if(S.goalText)L.push('',`🎯 Minha meta pra ${S.year+1}: ${S.goalText}`);
+ if(S.startTitle)L.push('',`📖 Vou começar ${S.year+1} lendo: ${S.startTitle}${S.startAuthor?' ('+S.startAuthor+')':''}`);
+ L.push('',`Me indica livros pra ${S.year+1}? Manda nos comentários o que você quiser 📚👇`);
  L.push('',`E você, o que leu em ${S.year}? Conta nos comentários 👇`,'',`#retrospectiva${S.year} #livroslidos #leituras${S.year} #bookstagram #bookstagrambrasil #literaturabrasileira #dicadeleitura #lendo`);
  $('#caption').value=L.join('\n');S.caption=$('#caption').value;save()}
 
@@ -872,6 +892,9 @@ function demo(){
 /* wiring */
 $('#year').value=S.year;$('#year').onchange=e=>{S.year=+e.target.value||S.year;refresh(true)};
 $('#handle').value=S.handle;$('#handle').oninput=e=>{S.handle=e.target.value.trim();save();drawSlides()};
+$('#startTitle').value=S.startTitle||'';$('#startAuthor').value=S.startAuthor||'';
+$('#startTitle').oninput=e=>{S.startTitle=e.target.value.trim();save();drawSlides();genCaption()};
+$('#startAuthor').oninput=e=>{S.startAuthor=e.target.value.trim();save();drawSlides();genCaption()};
 $('#goal').value=S.goalText||'';$('#goal').oninput=e=>{S.goalText=e.target.value.trim();save();drawSlides();genCaption()};
 const GOAL_IDEAS=['Ler 30 livros','Ler mais autoras','Ler mais autores negros','Ler mais autores brasileiros','Ler 1 clássico por mês','Terminar os livros parados'];
 $('#goalChips').innerHTML=GOAL_IDEAS.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
