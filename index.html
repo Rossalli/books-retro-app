@@ -393,7 +393,7 @@ async function lookupAuthor(name){
  let hits=(await wd({action:'wbsearchentities',search:name,language:'en',uselang:'en',type:'item',limit:'8'})).search||[];
  if(!hits.length)hits=(await wd({action:'wbsearchentities',search:name,language:'pt',uselang:'pt',type:'item',limit:'8'})).search||[];
  if(!hits.length)return null;
- const ents=(await wd({action:'wbgetentities',ids:hits.map(h=>h.id).join('|'),props:'claims|descriptions|labels',languages:'en|pt'})).entities||{};
+ const ents=(await wd({action:'wbgetentities',ids:hits.map(h=>h.id).join('|'),props:'claims|descriptions|labels|sitelinks',sitefilter:'ptwiki|enwiki',languages:'en|pt'})).entities||{};
  let best=null,bs=0;
  for(const h of hits){const e=ents[h.id];if(!e||!wid(e,'P31').includes('Q5'))continue;
   let sc=0;if(wid(e,'P106').some(o=>WRITER.has(o)))sc+=2;
@@ -416,6 +416,23 @@ async function lookupAuthor(name){
   else if(p19[0]){const c17=wid(L[p19[0]],'P17')[0];
    if(c17){const L2=(await wd({action:'wbgetentities',ids:c17,props:'labels',languages:'pt|en',languagefallback:'1'})).entities||{};
     out.country=normCountry(L2[c17]?.labels?.pt?.value||L2[c17]?.labels?.en?.value||'')}}}
+ /* complemento: categorias da Wikipédia (pt/en) do próprio verbete */
+ try{const cats=await wikiCats(best.sitelinks);const w=fromCats(cats);
+  if(!out.race&&w.race)out.race=w.race;if(!out.gender&&w.gender)out.gender=w.gender;if(w.lgbt)out.lgbt=true}catch(e){}
+ return out}
+async function wikiCats(sl){
+ const all=[];
+ for(const [k,lang] of [['ptwiki','pt'],['enwiki','en']]){const t=sl?.[k]?.title;if(!t)continue;await sleep(250);
+  try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',prop:'categories',titles:t,cllimit:'max',clshow:'!hidden',format:'json',origin:'*'}));
+   if(!r.ok)continue;const j=await r.json();const p=Object.values(j.query?.pages||{})[0];
+   for(const c of p?.categories||[])all.push(c.title.replace(/^[^:]+:/,''))}catch(e){}}
+ return all}
+function fromCats(cats){
+ const t=cats.join(' | ').replace(/[^|]*(ascend[eê]ncia|ancestry|people of [^|]*descent)[^|]*/gi,''),out={race:'',gender:'',lgbt:false};
+ if(/ind[ií]gen|native american|first nations|aboriginal|amer[ií]ndi/i.test(t))out.race='indigena';
+ else if(/afro-?\w*|african[- ]american|of african descent|\bnegr[oa]s?\b|\bblack (writers|women|men|people|poets|novelists|american|british|canadian)/i.test(t.replace(/(rio|mar|monte|cavaleiro) negro/gi,'')))out.race='preta';
+ if(/(^|\| )(escritoras|poetisas|mulheres|romancistas mulheres)\b|\bwomen\b|\bfemale\b/i.test(t))out.gender='mulher';
+ if(/\bLGBT|l[ée]sbic|\bgays?\b|bissexua|bisexual|transg[eê]n|transexua|n[aã]o-bin|non-binary|queer|intersex|pansexua|lesbian/i.test(t))out.lgbt=true;
  return out}
 function applyAuthor(key,res){
  if(!res){if(S.authors[key]?.status!=='manual')S.authors[key]={status:'notfound',qid:'',auto:[]};return}
