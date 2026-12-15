@@ -339,14 +339,15 @@ async function pool(items,n,fn){let i=0;const w=async()=>{while(i<items.length){
 /* ============ book enrichment (Open Library + Google Books) ============ */
 const OL_SUBJ=[[/poetry|poesia|poems/i,'Poesia'],[/graphic novel|comics|quadrinhos/i,'Quadrinhos'],[/biograph|memoir/i,'Biografia'],[/fantasy/i,'Fantasia'],[/science fiction/i,'Ficção científica'],[/mystery|detective|crime|thriller/i,'Policial'],[/horror/i,'Terror'],[/love stories|romance/i,'Romance'],[/history/i,'História'],[/philosoph/i,'Filosofia'],[/self-help|autoajuda/i,'Autoajuda'],[/essays/i,'Ensaio'],[/young adult|juvenile/i,'Young adult'],[/fiction|novel|literature|ficção/i,'Ficção']];
 const genreFromSubjects=a=>{const t=(a||[]).join(' | ');for(const[r,g]of OL_SUBJ)if(r.test(t))return g;return''};
-let gbBlocked=false,gbLast=0,gbChain=Promise.resolve();
+let gbBlocked=false,gbKeyBad=false,gbLast=0,gbChain=Promise.resolve();
 const GB_KEY='AIzaSyBKPR7W6GSpZ59TU1-oZRguU3Ap0whvw-Y'; // opcional: chave gratuita do Google Books (restrinja por domínio) para cota maior
 function gbFetch(url){ // um pedido por vez, com intervalo e 1 nova tentativa
  const run=async()=>{
   if(gbBlocked)return null;
   for(let t=0;t<2;t++){
    const w=gbLast+600-Date.now();if(w>0)await sleep(w);gbLast=Date.now();
-   const r=await fetch(url+(GB_KEY?'&key='+GB_KEY:''));
+   const r=await fetch(url+(GB_KEY&&!gbKeyBad?'&key='+GB_KEY:''));
+   if(r.status===403&&GB_KEY&&!gbKeyBad){gbKeyBad=true;t--;continue} // chave recusada neste endereço (ex.: arquivo local): tenta sem chave
    if(r.status===429){if(t===0){await sleep(5000);continue}gbBlocked=true;return null}
    return r.ok?r.json():null}
   return null};
@@ -355,9 +356,11 @@ const median=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[Math.floor(a.len
 async function enrichBook(b){
  const au=firstAuthor(b.author);
  try{
-  const q=new URLSearchParams({title:b.title,limit:'5',fields:'key,title,author_name,number_of_pages_median,subject,edition_count'});if(au)q.set('author',au);
-  const r=await fetch('https://openlibrary.org/search.json?'+q);
-  if(r.ok){const tn=norm(b.title.replace(/[:(].*$/,'')),docs=((await r.json()).docs||[]).filter(d=>{const a=norm(d.title);return a===tn||a.startsWith(tn)||tn.startsWith(a)}).sort((x,y)=>(y.edition_count||0)-(x.edition_count||0)),d0=docs[0];
+  const tn=norm(b.title.replace(/[:(].*$/,'')),olq=withAu=>{const q=new URLSearchParams({title:b.title,limit:'5',fields:'key,title,author_name,number_of_pages_median,subject,edition_count'});if(au&&withAu)q.set('author',au);return fetch('https://openlibrary.org/search.json?'+q)};
+  const olDocs=async r=>r.ok?((await r.json()).docs||[]).filter(d=>{const a=norm(d.title);return a===tn||a.startsWith(tn)||tn.startsWith(a)}).sort((x,y)=>(y.edition_count||0)-(x.edition_count||0)):[];
+  let docs=await olDocs(await olq(true));
+  if(!docs.length&&au)docs=(await olDocs(await olq(false))).filter(d=>norm(d.title)===tn); // autor digitado com erro: aceita só título idêntico
+  {const d0=docs[0];
    if(d0){const dp=docs.find(d=>d.number_of_pages_median);
     if(!b.pages&&dp)b.pages=dp.number_of_pages_median;
     if(!b.genre){const g=genreFromSubjects(d0.subject);if(g)b.genre=g}
@@ -368,8 +371,16 @@ async function enrichBook(b){
  if(!b.pages||!b.genre){
   try{
    const q=encodeURIComponent(`intitle:${b.title}`+(au?`+inauthor:${au.split(' ').pop()}`:''));
-   const j=await gbFetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=3&printType=books`);
-   const items=(j?.items||[]).map(i=>i.volumeInfo),v=items.find(v=>v.pageCount>0)||items[0];
+   const j=await gbFetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5&printType=books`);
+   const gtn=norm(b.title.replace(/[:(].*$/,'')),okT=v=>{const a=norm(v.title);return a===gtn||a.startsWith(gtn)||gtn.startsWith(a)}; // só aceita resultado com o mesmo título
+   let items=(j?.items||[]).map(i=>i.volumeInfo).filter(okT);
+   if(!items.some(v=>v.pageCount>0)&&!gbBlocked){ // busca mais solta: texto livre
+    const j2=await gbFetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(b.title+' '+au)}&maxResults=5&printType=books`);
+    items=items.concat((j2?.items||[]).map(i=>i.volumeInfo).filter(okT))}
+   if(!items.some(v=>v.pageCount>0)&&!gbBlocked){ // autor digitado com erro: só título idêntico
+    const j3=await gbFetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('intitle:'+b.title)}&maxResults=8&printType=books`);
+    items=items.concat((j3?.items||[]).map(i=>i.volumeInfo).filter(v=>norm(v.title)===gtn))}
+   const v=items.find(v=>v.pageCount>0)||items[0];
    if(v){if(!b.pages&&v.pageCount)b.pages=v.pageCount;if(!b.genre&&v.categories?.[0])b.genre=prettyGenre(v.categories[0].split('/')[0])}
   }catch(e){}}}
 
@@ -445,7 +456,7 @@ let enriching=false;
 async function enrichAll(){
  if(enriching)return;
  const bs=yearBooks();if(!bs.length){toast('Importe livros primeiro.');return}
- enriching=true;gbBlocked=false;
+ enriching=true;gbBlocked=false;gbKeyBad=false;
  const btn=$('#enrich'),st=$('#status');btn.disabled=true;let errs=0,stop=false;
  try{
   const needB=bs.filter(b=>!b.pages||!b.genre);let i=0;
@@ -458,7 +469,8 @@ async function enrichAll(){
   await pool(todo,1,async([k,name])=>{if(stop)return;st.textContent=`Buscando autores… ${++j}/${todo.length} · ${name}`;
    try{applyAuthor(k,await lookupAuthor(name));errs=0}catch(e){if(++errs>=2)stop=true}
    await sleep(100)});
-  st.textContent=stop?'A conexão falhou no meio do caminho. Clique em “Buscar informações” para continuar.':`Pronto. ${gbBlocked?'(O Google Books limitou as consultas; clique em “Buscar informações” de novo daqui a alguns minutos, ou preencha as páginas que faltarem na tabela.) ':''}${S.diversity?'Confira os autores abaixo, principalmente raça/cor.':''}`;
+  const nop=bs.filter(b=>!b.pages).length;
+  st.textContent=stop?'A conexão falhou no meio do caminho. Clique em “Buscar informações” para continuar.':`Pronto. ${gbBlocked?'(O Google Books limitou as consultas; clique em “Buscar informações” de novo daqui a alguns minutos, ou preencha as páginas que faltarem na tabela.) ':''}${nop?`${nop} livro(s) ficaram sem páginas: preencha na tabela ou tente de novo mais tarde. `:''}${S.diversity?'Confira os autores abaixo, principalmente raça/cor.':''}`;
  }finally{enriching=false;btn.disabled=false;refresh(true)}}
 
 /* ============ propagation by author ============ */
